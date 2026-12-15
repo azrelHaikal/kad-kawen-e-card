@@ -1,0 +1,33 @@
+{
+  "name": "kad-kawen-e-card",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Digital Malaysian Wedding Invitation (E-Kad Kahwin) with real-time RSVP, guestbook wishes, and bilingual BM/EN support.",
+  "author": "ThisGuySolve <https://thisguysolve.com>",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "firebase": "^13.3.0",
+    "framer-motion": "^14.13.0",
+    "lucide-react": "^1.72.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
