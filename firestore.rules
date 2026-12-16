@@ -2,22 +2,55 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Strict schema, type, bounds, and UID-ownership validation for RSVP & Guestbook
+    function isValidRsvpPayload(data) {
+      return data.keys().hasAll(['name', 'status', 'adults', 'children', 'pax', 'createdAtMs', 'userId'])
+        && data.keys().hasOnly(['name', 'status', 'adults', 'children', 'pax', 'wish', 'createdAtMs', 'userId'])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 3
+        && data.name.size() <= 50
+        && data.status in ['hadir', 'tidak_hadir']
+        && data.adults is int
+        && data.adults >= 0
+        && data.adults <= 20
+        && data.children is int
+        && data.children >= 0
+        && data.children <= 20
+        && data.pax is int
+        && data.pax == data.adults + data.children
+        && data.pax <= 40
+        && (data.status == 'hadir' ? data.adults >= 1 : data.pax == 0)
+        && data.createdAtMs is number
+        && data.createdAtMs > 0
+        && (!('wish' in data) || (data.wish is string && data.wish.size() <= 500));
+    }
+
     // Public Showcase Demo RSVP & Guestbook collection
-    // Requires Anonymous Auth and enforces basic schema/length limits
     match /rsvps/{rsvpId} {
+      // Public read for live guestbook & attendance counter
       allow read: if true;
-      allow create, update: if request.auth != null
-        && request.resource.data.keys().hasAll(['name', 'status', 'createdAtMs'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 3
-        && request.resource.data.name.size() <= 50
-        && request.resource.data.status in ['hadir', 'tidak_hadir']
-        && (!('wish' in request.resource.data) || (request.resource.data.wish is string && request.resource.data.wish.size() <= 500));
+
+      // Create: Requires Anonymous Auth + strict schema/bounds + caller UID binding
+      allow create: if request.auth != null
+        && isValidRsvpPayload(request.resource.data);
+
+      // Update: Only the original author (matching userId) can edit their own RSVP.
+      // Seeded demo records (created without userId) are permanently read-only / immutable.
+      allow update: if request.auth != null
+        && 'userId' in resource.data
+        && resource.data.userId == request.auth.uid
+        && isValidRsvpPayload(request.resource.data);
+
+      // Delete: Only the original author can delete their own RSVP.
+      // Seeded demo records cannot be deleted by visitors.
       allow delete: if request.auth != null
+        && 'userId' in resource.data
         && resource.data.userId == request.auth.uid;
     }
 
-    // Protect all other collections
+    // Deny all access to every other collection by default
     match /{document=**} {
       allow read, write: if false;
     }

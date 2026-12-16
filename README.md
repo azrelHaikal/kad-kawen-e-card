@@ -5,7 +5,8 @@ A mobile-first Malaysian digital wedding invitation (**E-Kad Kahwin**) built wit
 > **Built by [ThisGuySolve](https://thisguysolve.com)** — Public showcase edition using 100% synthetic demo data.
 
 ## Live Demo
-- **Demo URL:** `https://kad-kawen-e-card.vercel.app` *(update after Vercel deployment)*
+- **Demo URL:** [https://kad-kawen-e-card.vercel.app](https://kad-kawen-e-card.vercel.app)
+- **Security & Anti-Troll Hardening Report:** See [SECURITY.md](./SECURITY.md) for full Firestore schema rules, immutable seed protection, moderation architecture, and live penetration test results.
 
 ## Key Features
 - **Interactive Door Reveal & Ambient Audio:** Animated dual-door entry with wax-seal monogram, ambient background music toggle, and floating particle canvas.

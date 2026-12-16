@@ -846,76 +846,77 @@ export default function WeddingCardPage() {
     const sanitizedName = rsvpForm.name.replace(/<[^>]*>/g, "").trim();
     const sanitizedWish = rsvpForm.wish.replace(/<[^>]*>/g, "").trim();
     const adults =
-      rsvpForm.status === "hadir" ? Math.max(1, Number(rsvpForm.adults) || 1) : 0;
+      rsvpForm.status === "hadir"
+        ? Math.min(20, Math.max(1, Math.trunc(Number(rsvpForm.adults) || 1)))
+        : 0;
     const children =
-      rsvpForm.status === "hadir" ? Math.max(0, Number(rsvpForm.children) || 0) : 0;
+      rsvpForm.status === "hadir"
+        ? Math.min(20, Math.max(0, Math.trunc(Number(rsvpForm.children) || 0)))
+        : 0;
     const totalPax = rsvpForm.status === "hadir" ? adults + children : 0;
+
+    let activeUid = user?.uid || auth?.currentUser?.uid || "";
+    if (!activeUid && auth) {
+      try {
+        const cred = await signInAnonymously(auth);
+        activeUid = cred.user.uid;
+      } catch (authErr) {
+        console.warn("Anonymous sign-in fallback:", authErr);
+      }
+    }
 
     const newEntry: WishItem = {
       id: savedRsvp?.docId || `local-${Date.now()}`,
       name: sanitizedName,
-      phone: rsvpForm.phone.trim(),
+      phone: "",
       status: rsvpForm.status,
       adults,
       children,
       pax: totalPax,
       wish: sanitizedWish, // Genuine user wish only (empty string if removed)
       createdAtMs: Date.now(),
-      userId: user?.uid || "guest",
+      userId: activeUid || "guest",
     };
 
     try {
       let finalDocId = savedRsvp?.docId;
 
-      if (db) {
+      if (db && activeUid) {
         const rsvpsCol = collection(db, RSVPS_COLLECTION);
 
-        // Find existing doc by user.uid if docId is not yet in savedRsvp
-        if (!finalDocId && user?.uid) {
-          const userDoc = wishes.find((w) => w.userId === user.uid);
+        // Find existing doc by activeUid if docId is not yet in savedRsvp
+        if (!finalDocId) {
+          const userDoc = wishes.find((w) => w.userId === activeUid);
           if (userDoc) finalDocId = userDoc.id;
         }
 
+        const firestorePayload = {
+          name: newEntry.name,
+          status: newEntry.status,
+          adults: newEntry.adults ?? 0,
+          children: newEntry.children ?? 0,
+          pax: newEntry.pax ?? 0,
+          wish: newEntry.wish,
+          createdAtMs: Date.now(),
+          userId: activeUid,
+        };
+
         if (finalDocId) {
-          // UPDATE existing document
+          // UPDATE existing document owned by this anonymous user
           const docRef = doc(db, RSVPS_COLLECTION, finalDocId);
-          await setDoc(
-            docRef,
-            {
-              name: newEntry.name,
-              phone: newEntry.phone,
-              status: newEntry.status,
-              adults: newEntry.adults,
-              children: newEntry.children,
-              pax: newEntry.pax,
-              wish: newEntry.wish,
-              createdAtMs: Date.now(),
-              userId: newEntry.userId,
-            },
-            { merge: true }
-          );
+          await setDoc(docRef, firestorePayload);
           newEntry.id = finalDocId;
         } else {
           // CREATE new document
-          const docRef = await addDoc(rsvpsCol, {
-            name: newEntry.name,
-            phone: newEntry.phone,
-            status: newEntry.status,
-            adults: newEntry.adults,
-            children: newEntry.children,
-            pax: newEntry.pax,
-            wish: newEntry.wish,
-            createdAtMs: newEntry.createdAtMs,
-            userId: newEntry.userId,
-          });
+          const docRef = await addDoc(rsvpsCol, firestorePayload);
           newEntry.id = docRef.id;
           finalDocId = docRef.id;
         }
 
         // Clean up any stray duplicate documents for this user (e.g. from previous tests)
-        if (user?.uid && finalDocId) {
+        if (finalDocId) {
           const duplicates = wishes.filter(
-            (w) => w.userId === user.uid && w.id !== finalDocId
+            (w) => w.userId === activeUid && w.id !== finalDocId
           );
           for (const dup of duplicates) {
             try {
@@ -1042,32 +1043,44 @@ export default function WeddingCardPage() {
     }
 
     setIsSubmitting(true);
+    let activeUid = user?.uid || auth?.currentUser?.uid || "";
+    if (!activeUid && auth) {
+      try {
+        const cred = await signInAnonymously(auth);
+        activeUid = cred.user.uid;
+      } catch (authErr) {
+        console.warn("Anonymous sign-in fallback:", authErr);
+      }
+    }
+
+    const sanitizedName = rsvpForm.name.replace(/<[^>]*>/g, "").trim();
+    const sanitizedWish = rsvpForm.wish.replace(/<[^>]*>/g, "").trim();
+
     const newEntry: WishItem = {
       id: `local-${Date.now()}`,
-      name: rsvpForm.name.trim(),
+      name: sanitizedName,
       phone: "",
       status: "tidak_hadir",
       adults: 0,
       children: 0,
       pax: 0,
-      wish: rsvpForm.wish.trim(),
+      wish: sanitizedWish,
       createdAtMs: Date.now(),
-      userId: user?.uid || "guest",
+      userId: activeUid || "guest",
     };
 
     try {
-      if (db) {
+      if (db && activeUid) {
         const rsvpsCol = collection(db, RSVPS_COLLECTION);
         const docRef = await addDoc(rsvpsCol, {
           name: newEntry.name,
-          phone: "",
           status: newEntry.status,
           adults: 0,
           children: 0,
           pax: 0,
           wish: newEntry.wish,
           createdAtMs: newEntry.createdAtMs,
-          userId: newEntry.userId,
+          userId: activeUid,
         });
         newEntry.id = docRef.id;
       } else {
@@ -1111,14 +1124,15 @@ export default function WeddingCardPage() {
 
     validRsvps.forEach((item) => {
       if (item.status === "hadir") {
-        const a =
+        const rawA =
           item.adults !== undefined
             ? Number(item.adults)
             : Number(item.pax) || 1;
-        const c = Number(item.children || 0);
+        const a = Math.min(20, Math.max(0, Math.trunc(rawA) || 0));
+        const c = Math.min(20, Math.max(0, Math.trunc(Number(item.children || 0)) || 0));
         totalAdults += a;
         totalChildren += c;
-        totalPax += item.pax !== undefined ? Number(item.pax) : a + c;
+        totalPax += a + c;
       }
     });
 

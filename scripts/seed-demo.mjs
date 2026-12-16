@@ -87,7 +87,7 @@ async function main() {
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  await signInAnonymously(auth);
+  const cred = await signInAnonymously(auth);
   const col = collection(db, "rsvps");
   const existing = await getDocs(col);
 
@@ -97,7 +97,7 @@ async function main() {
   }
 
   for (const record of DEMO_RECORDS) {
-    await addDoc(col, record);
+    await addDoc(col, { ...record, userId: cred.user.uid });
   }
 
   console.log(`Seeded ${DEMO_RECORDS.length} demo RSVP records into Firestore.`);
