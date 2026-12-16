@@ -1275,7 +1275,7 @@ export default function WeddingCardPage() {
                 style={{ backgroundImage: `url(${weddingConfig.doorBackgroundImageUrl})` }}
               />
               {/* Door Glass Bevel & Architectural Molding */}
-              <div className="pointer-events-none absolute inset-0 border-r-2 border-[#495A24]/35 bg-gradient-to-r from-black/5 via-transparent to-black/15" />
+              <div className="pointer-events-none absolute inset-0 border-r-2 border-[#495A24]/35 bg-gradient-to-b from-[#18220C]/55 via-transparent to-black/10" />
               <div className="pointer-events-none absolute inset-3 rounded-tr-[40px] border-2 border-white/60" />
             </div>
 
@@ -1291,23 +1291,23 @@ export default function WeddingCardPage() {
                 style={{ backgroundImage: `url(${weddingConfig.doorBackgroundImageUrl})` }}
               />
               {/* Door Glass Bevel & Architectural Molding */}
-              <div className="pointer-events-none absolute inset-0 border-l-2 border-[#495A24]/35 bg-gradient-to-l from-black/5 via-transparent to-black/15" />
+              <div className="pointer-events-none absolute inset-0 border-l-2 border-[#495A24]/35 bg-gradient-to-b from-[#18220C]/55 via-transparent to-black/10" />
               <div className="pointer-events-none absolute inset-3 rounded-tl-[40px] border-2 border-white/60" />
             </div>
 
             {/* Header Title on Cover (Couple) */}
             <div
-              className={`relative z-10 mx-6 mb-8 text-center transition-all duration-400 ease-out ${
+              className={`relative z-10 mx-6 mb-8 flex flex-col items-center text-center transition-all duration-400 ease-out ${
                 isDoorOpen ? "-translate-y-6 opacity-0" : "translate-y-0 opacity-100"
               }`}
             >
-              <span className="font-cinzel inline-block rounded-full border border-white/70 bg-white/90 px-4 py-1 text-[11px] font-semibold tracking-[0.25em] text-[#364319] shadow-sm">
+              <span className="font-cinzel inline-block rounded-full border border-white/70 bg-white/95 px-4 py-1 text-[11px] font-semibold tracking-[0.25em] text-[#2F3C16] shadow-md">
                 {t.headerTitle}
               </span>
-              <h1 className="font-script mt-4 text-5xl text-[#2F3C16] drop-shadow-sm">
+              <h1 className="font-script mt-4 text-5xl text-[#FFFDF7] drop-shadow-[0_3px_12px_rgba(15,23,6,0.92)]">
                 {weddingConfig.groomShort} & {weddingConfig.brideShort}
               </h1>
-              <p className="font-cinzel mt-2 text-xs font-semibold tracking-widest text-[#495A24]">
+              <p className="font-cinzel mt-2.5 inline-block rounded-full border border-[#F6DE98]/45 bg-[#1B250D]/75 px-4 py-1 text-xs font-semibold tracking-widest text-[#FFFDF7] shadow-md backdrop-blur-sm">
                 {weddingConfig.displayDay[lang].toUpperCase()} • {weddingConfig.displayDate[lang]}
               </p>
             </div>
@@ -1351,16 +1351,18 @@ export default function WeddingCardPage() {
 
             {/* Bottom Venue Hint & Hashtag */}
             <div
-              className={`relative z-10 mt-10 text-center transition-all duration-400 ease-out ${
+              className={`relative z-10 mt-10 flex justify-center px-4 text-center transition-all duration-400 ease-out ${
                 isDoorOpen ? "translate-y-6 opacity-0" : "translate-y-0 opacity-100"
               }`}
             >
-              <p className="font-cinzel text-[11px] font-medium tracking-widest text-[#495A24]/80">
-                {weddingConfig.venueName} • {weddingConfig.venueCity}
-              </p>
-              <p className="mt-1 font-cinzel text-xs font-bold tracking-wider text-[#495A24]">
-                {weddingConfig.hashtag}
-              </p>
+              <div className="inline-flex flex-col items-center rounded-2xl border border-white/80 bg-white/90 px-5 py-2 shadow-md backdrop-blur-sm">
+                <p className="font-cinzel text-[11px] font-semibold tracking-widest text-[#2F3C16]">
+                  {weddingConfig.venueName} • {weddingConfig.venueCity}
+                </p>
+                <p className="mt-1 font-cinzel text-xs font-bold tracking-wider text-[#242F10]">
+                  {weddingConfig.hashtag}
+                </p>
+              </div>
             </div>
           </div>
         )}
